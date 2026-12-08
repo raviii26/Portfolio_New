@@ -14,6 +14,7 @@ const eslintConfig = [
       "node_modules/**",
       "**/node_modules/**",
       "backend/**",
+      "backend-dotnet/**",
       ".next/**",
       "out/**",
       "build/**",

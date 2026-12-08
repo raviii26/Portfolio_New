@@ -5,12 +5,11 @@ import VisitorTracker from "@/components/shared/VisitorTracker";
 
 const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   variable: "--font-outfit",
 });
 const ovo = Ovo({
   subsets: ["latin"],
-  weight: ["400"],
+  weight: "400",
   variable: "--font-ovo",
 });
 

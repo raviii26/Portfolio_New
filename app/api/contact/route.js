@@ -1,32 +1,131 @@
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
 import mysql from "mysql2/promise";
+import { ensureDotnetApiRunning } from "@/lib/dotnetBackend";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function escapeHtml(value = "") {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { name, email, subject, message } = body;
+    const name = body?.name?.toString().trim() || "";
+    const email = body?.email?.toString().trim() || "";
+    const subject = body?.subject?.toString().trim() || "";
+    const message = body?.message?.toString().trim() || "";
 
-    // Basic validation
-    if (!name || !email || !message) {
+    if (!name || name.length < 2 || name.length > 120) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            "Please ensure all required fields (Name, Email, and Message) are completed correctly.",
+          message: "Please provide a valid name (2-120 characters).",
         },
         { status: 400 },
       );
     }
 
-    let dbSaved = false;
+    if (!email || !EMAIL_REGEX.test(email) || email.length > 160) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Please provide a valid email address.",
+        },
+        { status: 400 },
+      );
+    }
 
-    // 1. Save data to MySQL database (if database is configured)
-    const isVercel = process.env.VERCEL === "1" || process.env.NEXT_PUBLIC_VERCEL_ENV;
+    if (!message || message.length < 10 || message.length > 4000) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Message must be between 10 and 4000 characters.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const safeSubject = subject ? subject.slice(0, 200) : "Portfolio Inquiry";
+
+    // 1. Primary: Submit to ASP.NET Core Contact API
+    let submissionResult = null;
+    const isVercel =
+      process.env.VERCEL === "1" || process.env.NEXT_PUBLIC_VERCEL_ENV;
+    const dotnetApiUrl =
+      process.env.DOTNET_API_URL || (!isVercel ? "http://localhost:5155" : "");
+
+    if (dotnetApiUrl) {
+      try {
+        const cleanDotnetUrl = dotnetApiUrl.replace(/\/$/, "");
+        await ensureDotnetApiRunning(cleanDotnetUrl);
+
+        const apiRes = await fetch(`${cleanDotnetUrl}/api/contacts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            email,
+            subject: safeSubject,
+            message,
+          }),
+          signal: AbortSignal.timeout(5000),
+        });
+
+        const apiData = await apiRes.json().catch(() => null);
+        if (apiRes.ok && apiData?.success) {
+          submissionResult = {
+            id: apiData.data?.id ?? null,
+            submittedAt: apiData.data?.submittedAt ?? new Date().toISOString(),
+          };
+        } else if (apiRes.status === 400 && apiData?.message) {
+          return NextResponse.json(
+            { success: false, message: apiData.message },
+            { status: 400 },
+          );
+        } else {
+          return NextResponse.json(
+            {
+              success: false,
+              message:
+                apiData?.message ||
+                "We encountered an issue processing your message. Please try again later.",
+            },
+            { status: 502 },
+          );
+        }
+      } catch (dotnetError) {
+        console.error("Contact API submission failed:", dotnetError);
+        if (process.env.ALLOW_MYSQL_FALLBACK !== "true") {
+          return NextResponse.json(
+            {
+              success: false,
+              message:
+                "Contact service is temporarily unavailable. Please try again shortly or email sharmaravii70415@gmail.com.",
+            },
+            { status: 503 },
+          );
+        }
+      }
+    }
+
+    // 2. Optional MySQL fallback (only when ALLOW_MYSQL_FALLBACK=true or no DOTNET_API_URL)
+    let mysqlSaved = false;
     const dbHost = process.env.DB_HOST || "localhost";
-    const skipDb = isVercel && (dbHost === "localhost" || dbHost === "127.0.0.1");
+    const allowMysqlFallback =
+      !dotnetApiUrl || process.env.ALLOW_MYSQL_FALLBACK === "true";
+    const skipMysql =
+      Boolean(submissionResult) ||
+      !allowMysqlFallback ||
+      (isVercel && (dbHost === "localhost" || dbHost === "127.0.0.1"));
 
-    if (!skipDb) {
+    if (!skipMysql) {
       try {
         const connection = await mysql.createConnection({
           host: dbHost,
@@ -38,21 +137,15 @@ export async function POST(request) {
 
         const sql =
           "INSERT INTO contacts (name, email, subject, message) VALUES (?, ?, ?, ?)";
-        await connection.execute(sql, [
-          name,
-          email,
-          subject || "No Subject Provided",
-          message,
-        ]);
+        await connection.execute(sql, [name, email, safeSubject, message]);
         await connection.end();
-        dbSaved = true;
+        mysqlSaved = true;
       } catch (dbError) {
-        console.error("Database insertion failed:", dbError);
-        // We continue even if DB fails so we can try to send the email
+        console.error("Fallback database insertion failed:", dbError);
       }
     }
 
-    // 2. Try to send email if configured
+    // 3. Optional email notification via Nodemailer
     let emailSent = false;
     if (
       process.env.EMAIL_USER &&
@@ -72,18 +165,16 @@ export async function POST(request) {
           from: process.env.EMAIL_USER,
           to: process.env.EMAIL_USER,
           replyTo: email,
-          subject: subject
-            ? `New Contact: ${subject}`
-            : `New Contact from ${name}`,
-          text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+          subject: `New Contact: ${safeSubject}`,
+          text: `Name: ${name}\nEmail: ${email}\nSubject: ${safeSubject}\n\nMessage:\n${message}`,
           html: `
-                        <h3>New Contact Request</h3>
-                        <p><strong>Name:</strong> ${name}</p>
-                        <p><strong>Email:</strong> ${email}</p>
-                        <p><strong>Subject:</strong> ${subject || "N/A"}</p>
-                        <p><strong>Message:</strong></p>
-                        <p>${message.replace(/\n/g, "<br>")}</p>
-                    `,
+            <h3>New Contact Request</h3>
+            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+            <p><strong>Subject:</strong> ${escapeHtml(safeSubject)}</p>
+            <p><strong>Message:</strong></p>
+            <p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>
+          `,
         };
 
         await transporter.sendMail(mailOptions);
@@ -93,36 +184,37 @@ export async function POST(request) {
       }
     }
 
-    if (dbSaved) {
+    if (submissionResult) {
       return NextResponse.json(
         {
           success: true,
           message:
-            "Thank you for reaching out! Your message has been successfully received, and I will get back to you shortly.",
+            "Thank you for reaching out! Your message has been received, and I will get back to you shortly.",
+          data: submissionResult,
         },
-        { status: 200 },
+        { status: 201 },
       );
-    } else {
-      if (emailSent) {
-        return NextResponse.json(
-          {
-            success: true,
-            message:
-              "Thank you for reaching out! Your message has been successfully sent.",
-          },
-          { status: 200 },
-        );
-      } else {
-        return NextResponse.json(
-          {
-            success: false,
-            message:
-              "We encountered a technical issue saving your message. Please try again later.",
-          },
-          { status: 500 },
-        );
-      }
     }
+
+    if (mysqlSaved || emailSent) {
+      return NextResponse.json(
+        {
+          success: true,
+          message:
+            "Thank you for reaching out! Your message has been received, and I will get back to you shortly.",
+        },
+        { status: 201 },
+      );
+    }
+
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "Unable to send your message right now. Please try again later or email sharmaravii70415@gmail.com.",
+      },
+      { status: 503 },
+    );
   } catch (error) {
     console.error("Error in contact API:", error);
     return NextResponse.json(

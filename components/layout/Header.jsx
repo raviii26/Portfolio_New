@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { RESUME_URL, handleResumeLinkClick } from "@/lib/resumeLink";
 
 const roles = [
   "Frontend Developer",
@@ -73,9 +75,12 @@ export default function Header() {
       {/* Profile Image & Badge */}
       <div className="relative mb-4">
         <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/20 to-orange-500/20 rounded-full blur-2xl animate-pulse"></div>
-        <img
+        <Image
           src="/assets/profile-img.png"
           alt="Ravi Sharma"
+          width={160}
+          height={160}
+          priority
           className="relative rounded-full w-32 h-32 md:w-40 md:h-40 object-cover shadow-2xl border-4 border-white dark:border-white/10 transition-colors duration-500 z-10"
         />
         <div className="absolute -bottom-3 -right-3 bg-white dark:bg-zinc-800 rounded-full p-2 shadow-lg z-20 border border-zinc-100 dark:border-zinc-700 transition-colors duration-500">
@@ -139,12 +144,13 @@ export default function Header() {
 
       {/* Sub-headline */}
       <p className="max-w-3xl mx-auto text-center text-base md:text-xl text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed transition-colors duration-500">
-        I build clean, scalable, and responsive web applications with a focus on
-        modern design principles and robust architecture.
+        Full Stack Developer with 1 year of professional experience building
+        scalable, responsive web applications using React.js, Angular, Next.js,
+        C#, .NET, and SQL.
       </p>
 
       {/* CTAs */}
-      <div className="flex flex-col sm:flex-row items-center gap-5 mt-4 w-full sm:w-auto">
+      <div className="flex flex-col sm:flex-row items-center gap-4 mt-4 w-full sm:w-auto">
         <a
           href="#contact"
           onClick={(e) => {
@@ -173,9 +179,11 @@ export default function Header() {
         </a>
 
         <a
-          href="/resume.pdf"
-          download
-          className="w-full sm:w-auto px-8 py-3.5 rounded-full border-2 border-zinc-300 dark:border-white/20 hover:border-zinc-400 dark:hover:border-white/40 hover:bg-zinc-50 dark:hover:bg-white/5 flex items-center justify-center gap-2 bg-white dark:bg-transparent dark:text-white font-medium text-base cursor-pointer transition-all duration-500"
+          href={RESUME_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={handleResumeLinkClick}
+          className="w-full sm:w-auto px-8 py-3.5 rounded-full border-2 border-zinc-300 dark:border-white/20 hover:border-[#b820e6] dark:hover:border-[#da7d20] hover:bg-zinc-50 dark:hover:bg-white/5 flex items-center justify-center gap-2 bg-white dark:bg-transparent dark:text-white font-medium text-base cursor-pointer transition-all duration-500 select-none"
         >
           My Resume
           <svg
@@ -185,13 +193,13 @@ export default function Header() {
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.5"
+            strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" x2="12" y1="15" y2="3" />
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" x2="21" y1="14" y2="3" />
           </svg>
         </a>
       </div>

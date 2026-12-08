@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "node scripts/dev-all.mjs",
+    "dev:next": "next dev --turbopack",
+    "dev:api": "dotnet run --project backend-dotnet/PortfolioContactApi",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

@@ -1,10 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
 
 export default function Contact() {
   const [result, setResult] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 
   const onSubmit = async (event) => {
@@ -43,6 +45,8 @@ export default function Contact() {
     }
 
     setErrors({});
+    setIsSuccess(false);
+    setIsSubmitting(true);
     setResult("Sending your message...");
 
     const data = { name, email, subject, message };
@@ -58,7 +62,8 @@ export default function Contact() {
 
       const res = await response.json();
 
-      if (res.success) {
+      if (response.ok && res.success) {
+        setIsSuccess(true);
         setResult(res.message);
         event.target.reset();
         confetti({
@@ -67,6 +72,7 @@ export default function Contact() {
           origin: { y: 0.6 },
         });
       } else {
+        setIsSuccess(false);
         setResult(
           res.message ||
             "An unexpected issue occurred. Please try again later.",
@@ -74,9 +80,12 @@ export default function Contact() {
       }
     } catch (error) {
       console.error("Submission error:", error);
+      setIsSuccess(false);
       setResult(
         "We are currently experiencing network issues. Please try again later or contact me directly via email.",
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -317,9 +326,10 @@ export default function Contact() {
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full sm:w-auto px-10 py-4 rounded-xl bg-gradient-to-r from-[#b820e6] to-[#da7d20] text-white font-bold tracking-wider flex items-center justify-center gap-3 hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 shadow-lg shadow-[#b820e6]/25 group uppercase text-sm"
+                disabled={isSubmitting}
+                className="w-full sm:w-auto px-10 py-4 rounded-xl bg-gradient-to-r from-[#b820e6] to-[#da7d20] text-white font-bold tracking-wider flex items-center justify-center gap-3 hover:scale-[1.03] active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-[#b820e6]/25 group uppercase text-sm"
               >
-                Send Message
+                {isSubmitting ? "Sending..." : "Send Message"}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
@@ -342,7 +352,13 @@ export default function Contact() {
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`mt-6 p-4 rounded-lg text-sm font-semibold text-center border ${result.includes("successfully") || result.includes("Thank you") ? "bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400 border-green-200 dark:border-green-500/20" : "bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border-red-200 dark:border-red-500/20"}`}
+                  className={`mt-6 p-4 rounded-lg text-sm font-semibold text-center border ${
+                    isSuccess
+                      ? "bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400 border-green-200 dark:border-green-500/20"
+                      : isSubmitting
+                        ? "bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-white/10"
+                        : "bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border-red-200 dark:border-red-500/20"
+                  }`}
                 >
                   {result}
                 </motion.div>

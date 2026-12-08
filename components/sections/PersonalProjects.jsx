@@ -14,41 +14,8 @@ export default function PersonalProjects() {
       liveLink: "https://github.com/raviii26/QuickCart",
       githubLink: "https://github.com/raviii26/QuickCart",
       color: "from-orange-400 to-red-500",
-      image: "/quickcart-demo.png"
+      image: "/quickcart-demo.png",
     },
-    // {
-    //   id: 2,
-    //   title: "E-Commerence",
-    //   type: "Featured Project",
-    //   description:
-    //     "A full-stack e-commerce platform tailored for developers to ask questions, share knowledge, and collaborate. Features include a reputation system, tag-based filtering, and real-time Markdown preview. Built with performance and SEO in mind.",
-    //   techStack: ["Next.js", "TypeScript", "Tailwind CSS", "MongoDB"],
-    //   liveLink: "#",
-    //   githubLink: "#",
-    //   color: "from-blue-500 to-cyan-400",
-    // },
-    // {
-    //   id: 3,
-    //   title: "Crypta - Crypto Tracker",
-    //   type: "Web Application",
-    //   description:
-    //     "Real-time cryptocurrency tracking dashboard providing market data, price charts, and portfolio management. Integrated with CoinGecko API for accurate live data and interactive historical charts.",
-    //   techStack: ["React", "Redux", "Chart.js", "Framer Motion"],
-    //   liveLink: "#",
-    //   githubLink: "#",
-    //   color: "from-emerald-400 to-teal-500",
-    // },
-    // {
-    //   id: 4,
-    //   title: "TaskMaster Pro",
-    //   type: "SaaS Platform",
-    //   description:
-    //     "A productivity and project management tool designed for agile teams. Supports Kanban boards, task assignment, role-based access control, and advanced performance analytics.",
-    //   techStack: ["Next.js", "Node.js", "PostgreSQL", "Socket.io"],
-    //   liveLink: "#",
-    //   githubLink: "#",
-    //   color: "from-rose-400 to-orange-500",
-    // },
   ];
 
   return (
@@ -113,11 +80,27 @@ export default function PersonalProjects() {
                         <div className="w-2.5 h-2.5 rounded-full bg-green-500/80"></div>
                       </div>
                       {/* Content Placeholder */}
-                      <div className="flex items-center justify-center h-[calc(100%-2rem)] text-white/50 font-medium relative">
+                      <div className="flex items-center justify-center h-[calc(100%-2rem)] text-white/70 font-medium relative px-6 text-center">
                         {project.image ? (
-                          <img src={project.image} alt={project.title} className="w-full h-full object-cover object-top absolute inset-0" />
+                          <Image
+                            src={project.image}
+                            alt={project.title}
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 60vw"
+                            className="object-cover object-top"
+                          />
                         ) : (
-                          "Project Screenshot"
+                          <div className="space-y-3">
+                            <span className="inline-block px-3 py-1 rounded-full bg-white/10 text-xs font-mono text-zinc-200 border border-white/10">
+                              {project.type}
+                            </span>
+                            <p className="text-lg font-bold text-white">
+                              {project.title}
+                            </p>
+                            <p className="text-xs text-zinc-400 max-w-xs mx-auto">
+                              {project.techStack.join(" • ")}
+                            </p>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -161,54 +144,62 @@ export default function PersonalProjects() {
                   </ul>
 
                   {/* Links */}
-                  <div className="flex items-center gap-6">
-                    {/* Github Link */}
-                    <a
-                      href={project.githubLink}
-                      className="text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors group"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="22"
-                        height="22"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="group-hover:-translate-y-1 transition-transform"
-                      >
-                        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-                      </svg>
-                    </a>
-                    {/* Live Link */}
-                    <a
-                      href={project.liveLink}
-                      className="text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors group"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="22"
-                        height="22"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform"
-                      >
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                        <polyline points="15 3 21 3 21 9"></polyline>
-                        <line x1="10" y1="14" x2="21" y2="3"></line>
-                      </svg>
-                    </a>
-                  </div>
+                  {(project.githubLink || project.liveLink) && (
+                    <div className="flex items-center gap-6">
+                      {/* Github Link */}
+                      {project.githubLink && (
+                        <a
+                          href={project.githubLink}
+                          aria-label={`${project.title} GitHub repository`}
+                          className="text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors group"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="22"
+                            height="22"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="group-hover:-translate-y-1 transition-transform"
+                          >
+                            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                          </svg>
+                        </a>
+                      )}
+                      {/* Live Link */}
+                      {project.liveLink && (
+                        <a
+                          href={project.liveLink}
+                          aria-label={`${project.title} live demo`}
+                          className="text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors group"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="22"
+                            height="22"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform"
+                          >
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                          </svg>
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </motion.div>
               </div>
             );

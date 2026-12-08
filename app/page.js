@@ -7,7 +7,6 @@ import Education from "@/components/sections/Education";
 import WorkExperience from "@/components/sections/WorkExperience";
 import PersonalProjects from "@/components/sections/PersonalProjects";
 import Services from "@/components/sections/Services";
-// import Work from "@/components/Work";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/layout/Footer";
 
@@ -23,7 +22,6 @@ export default function Page() {
       <WorkExperience />
       <PersonalProjects />
       <Services />
-      {/* <Work /> */}
       <Contact />
       <Footer />
     </>

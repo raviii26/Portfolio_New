@@ -5,19 +5,21 @@ export default function WorkExperience() {
   const experienceData = [
     {
       role: "Full Stack Developer",
-      company: "Omy Infotech Pvt Ltd",
-      duration: "2025 - Present",
+      company: "OMY Infotech • Surat, Gujarat, India",
+      duration: "Sep 2025 - Present",
       description:
-        "Currently working as a Full Stack Developer, contributing to the development of scalable web applications. Engaged in both frontend and backend development, ensuring seamless integration and optimal performance.",
+        "Developing and maintaining responsive web applications using React.js, Angular, Next.js, JavaScript, and TypeScript. Integrating RESTful APIs, working with C#, .NET, and SQL databases for CRUD operations and data management, debugging issues, and collaborating with Git, GitHub, and Postman.",
       skills: [
-        "React js",
-        "Next.js",
-        "TypeScript",
-        "Tailwind CSS",
+        "React.js",
         "Angular",
-        ".Net Core",
-        "SQL Server",
-        "My SQL",
+        "Next.js",
+        "JavaScript",
+        "TypeScript",
+        "C#",
+        ".NET",
+        "SQL",
+        "REST APIs",
+        "Postman",
       ],
       icon: (
         <svg
@@ -35,20 +37,10 @@ export default function WorkExperience() {
         </svg>
       ),
     },
-    // {
-    //     role: "Web Developer",
-    //     company: "Digital Agency",
-    //     duration: "2020 - 2022",
-    //     description: "Developed and maintained multiple client websites using React and Next.js. Collaborated closely with designers to implement pixel-perfect UI/UX.",
-    //     skills: ["React", "JavaScript", "Figma", "Framer Motion"],
-    //     icon: (
-    //         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-    //     )
-    // },
     {
-      role: "MERN Stack Developer",
-      company: "StartUp Inc",
-      duration: "6 months (Internship)",
+      role: "Software Development Intern (MERN Stack)",
+      company: "Tec-Fusion Technologies",
+      duration: "Jan 2025 - Apr 2025 (4 Months)",
       description:
         "Worked on full-stack web applications using the MERN stack. Implemented RESTful APIs and integrated them with frontend components, enhancing user experience.",
       skills: [

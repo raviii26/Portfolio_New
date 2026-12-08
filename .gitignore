@@ -60,6 +60,19 @@ submissions.json
 # vercel
 .vercel
 
+# published dotnet api output (contains live connection string)
+/publish-api/
+publish-api/
+
+# Visual Studio & .NET build artifacts
+.vs/
+**/.vs/
+**/bin/
+**/obj/
+*.suo
+*.user
+*.csproj.user
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

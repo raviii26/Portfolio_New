@@ -4,11 +4,11 @@ import { motion } from "framer-motion";
 export default function Education() {
   const educationData = [
     {
-      degree: "B.Tech in Computer Science & Engineering",
+      degree: "Bachelor's Degree in Computer Engineering (CE)",
       institution:
-        "Mahatma Gandhi Institute Of Technical Education & Research Center ,Navsari",
+        "MGITER, Navsari — Gujarat Technological University (GTU)",
       duration: "2021 - 2025",
-      // description: "Built a strong foundation in software engineering, algorithms, and web technologies. Participated in multiple hackathons and led the technical development team for major college festivals.",
+      description: "CGPA: 7.96 / 10.0 — Computer Engineering",
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -30,7 +30,6 @@ export default function Education() {
       degree: "Higher Secondary Education (Class XII)",
       institution: "The Ambika High School, Gadhat",
       duration: "2021",
-      // description: "Completed with a major focus on Mathematics, Physics, and Computer Science. Developed early programming logic and built initial foundational projects.",
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -146,6 +145,59 @@ export default function Education() {
               </div>
             </motion.div>
           ))}
+        </motion.div>
+      </div>
+
+      {/* Achievements & Certifications from Resume */}
+      <div className="max-w-4xl mx-auto mt-16">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          className="p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 shadow-md"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-widest text-[#b820e6] dark:text-[#da7d20]">
+                Achievements &amp; Certifications
+              </span>
+              <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">
+                SAP Code Unnati Programs
+              </h3>
+            </div>
+            <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-[#b820e6]/10 dark:bg-[#da7d20]/10 text-[#b820e6] dark:text-[#da7d20] self-start">
+              3 Completed
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              {
+                title: "Innovation Marathon (2023)",
+                subtitle: "SAP Code Unnati",
+              },
+              {
+                title: "Power BI Analytics Certification",
+                subtitle: "SAP Code Unnati",
+              },
+              {
+                title: "Advanced Technologies Course",
+                subtitle: "SAP Code Unnati",
+              },
+            ].map((cert) => (
+              <div
+                key={cert.title}
+                className="p-4 rounded-2xl bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-white/10"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  {cert.subtitle}
+                </p>
+                <p className="text-sm font-bold text-zinc-900 dark:text-white mt-1">
+                  {cert.title}
+                </p>
+              </div>
+            ))}
+          </div>
         </motion.div>
       </div>
     </section>

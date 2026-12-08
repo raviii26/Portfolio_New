@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import { RESUME_URL, handleResumeLinkClick } from "@/lib/resumeLink";
 
 export default function EstateNavbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -97,11 +98,10 @@ export default function EstateNavbar() {
       <div className="fixed top-0 left-0 right-0 z-50 flex justify-center w-full pt-4 md:pt-6 px-4 sm:px-6 pointer-events-none">
         <nav
           className={`pointer-events-auto transition-all duration-500 w-full max-w-6xl font-Outfit rounded-full 
-                    ${
-                      isScrolled
-                        ? "bg-white/95 backdrop-blur-md shadow-[0_4px_30px_rgba(0,0,0,0.1)] py-3 dark:bg-black/95 border border-zinc-200 dark:border-white/10"
-                        : "bg-white/90 dark:bg-black/70 backdrop-blur-md shadow-sm py-4 border border-zinc-200/80 dark:border-white/10"
-                    }`}
+                    ${isScrolled
+              ? "bg-white/95 backdrop-blur-md shadow-[0_4px_30px_rgba(0,0,0,0.1)] py-3 dark:bg-black/95 border border-zinc-200 dark:border-white/10"
+              : "bg-white/90 dark:bg-black/70 backdrop-blur-md shadow-sm py-4 border border-zinc-200/80 dark:border-white/10"
+            }`}
         >
           <div className="flex items-center justify-between px-6 md:px-8 w-full">
             {/* Logo */}
@@ -354,7 +354,19 @@ export default function EstateNavbar() {
               {item.name}
             </a>
           ))}
-          <div className="mt-4 w-full max-w-[200px] pb-12">
+          <div className="mt-4 w-full max-w-[220px] pb-12 flex flex-col gap-3">
+            <a
+              href={RESUME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                handleResumeLinkClick(e);
+                setIsMobileMenuOpen(false);
+              }}
+              className="flex items-center justify-center w-full text-center px-6 py-3.5 rounded-full text-base font-bold border border-zinc-300 dark:border-white/20 text-zinc-900 dark:text-white cursor-pointer select-none"
+            >
+              View Resume
+            </a>
             <a
               href="#contact"
               onClick={(e) => handleScrollTo(e, "#contact", "Contact")}
