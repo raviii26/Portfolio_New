@@ -7,9 +7,10 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const isVercel =
-      process.env.VERCEL === "1" || process.env.NEXT_PUBLIC_VERCEL_ENV;
+      process.env.VERCEL === "1" || Boolean(process.env.NEXT_PUBLIC_VERCEL_ENV);
     const dotnetApiUrl =
-      process.env.DOTNET_API_URL || (!isVercel ? "http://localhost:5155" : "");
+      process.env.DOTNET_API_URL ||
+      (isVercel ? "http://ravi-dev-api.runasp.net" : "http://localhost:5155");
 
     // 1. Primary: Fetch contacts from ASP.NET Core Contact API
     if (dotnetApiUrl) {
@@ -19,7 +20,7 @@ export async function GET() {
 
         const apiRes = await fetch(`${cleanDotnetUrl}/api/contacts`, {
           cache: "no-store",
-          signal: AbortSignal.timeout(4000),
+          signal: AbortSignal.timeout(10000),
         });
         const apiData = await apiRes.json().catch(() => null);
         if (apiRes.ok && apiData?.success) {

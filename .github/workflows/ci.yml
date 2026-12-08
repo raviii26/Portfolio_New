@@ -1,4 +1,4 @@
-name: Next.js CI/CD Pipeline
+name: Full-Stack CI/CD Pipeline
 
 on:
   push:
@@ -13,12 +13,11 @@ concurrency:
 
 jobs:
   ci-test-and-build:
-    name: 🧪 CI (Lint & Build Test)
+    name: 🧪 Frontend CI (Lint & Next.js Build)
     runs-on: ubuntu-latest
 
     env:
       NEXT_TELEMETRY_DISABLED: 1
-      NODE_ENV: production
 
     steps:
       - name: Checkout repository
@@ -46,11 +45,32 @@ jobs:
         run: npm run lint
 
       - name: Build Application (Next.js)
+        env:
+          NODE_ENV: production
         run: npm run build
+
+  ci-dotnet-backend:
+    name: ⚙️ Backend CI (.NET 10 API Build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore .NET dependencies
+        run: dotnet restore backend-dotnet/PortfolioContactApi/PortfolioContactApi.csproj
+
+      - name: Build .NET 10 Contact API
+        run: dotnet build backend-dotnet/PortfolioContactApi/PortfolioContactApi.csproj --configuration Release --no-restore
 
   cd-deploy-production:
     name: 🚀 CD (Deploy to Vercel Production)
-    needs: ci-test-and-build
+    needs: [ci-test-and-build, ci-dotnet-backend]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
 
@@ -76,6 +96,6 @@ jobs:
       - name: Deployment Status Summary
         run: |
           echo "=================================================="
-          echo "✅ Continuous Integration passed successfully!"
+          echo "✅ Frontend & .NET Backend CI passed successfully!"
           echo "🚀 Vercel Production Deployment triggered."
           echo "=================================================="

@@ -57,9 +57,10 @@ export async function POST(request) {
     // 1. Primary: Submit to ASP.NET Core Contact API
     let submissionResult = null;
     const isVercel =
-      process.env.VERCEL === "1" || process.env.NEXT_PUBLIC_VERCEL_ENV;
+      process.env.VERCEL === "1" || Boolean(process.env.NEXT_PUBLIC_VERCEL_ENV);
     const dotnetApiUrl =
-      process.env.DOTNET_API_URL || (!isVercel ? "http://localhost:5155" : "");
+      process.env.DOTNET_API_URL ||
+      (isVercel ? "http://ravi-dev-api.runasp.net" : "http://localhost:5155");
 
     if (dotnetApiUrl) {
       try {
@@ -75,7 +76,7 @@ export async function POST(request) {
             subject: safeSubject,
             message,
           }),
-          signal: AbortSignal.timeout(5000),
+          signal: AbortSignal.timeout(10000),
         });
 
         const apiData = await apiRes.json().catch(() => null);

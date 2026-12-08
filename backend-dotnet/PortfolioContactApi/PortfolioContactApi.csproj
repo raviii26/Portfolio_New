@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\database\setup.sql" Link="Database\setup.sql" />
+    <None Include="../database/setup.sql" Link="Database/setup.sql" />
   </ItemGroup>
 
 </Project>
