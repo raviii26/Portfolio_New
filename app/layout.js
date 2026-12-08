@@ -2,6 +2,7 @@ import { Outfit, Ovo } from "next/font/google";
 import "./globals.css";
 import Preloader from "@/components/animations/Preloader";
 import VisitorTracker from "@/components/shared/VisitorTracker";
+import { Analytics } from '@vercel/analytics/next';
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -152,6 +153,7 @@ export default function RootLayout({ children }) {
         <Preloader />
         <VisitorTracker />
         {children}
+        <Analytics />
       </body>
     </html>
   );
